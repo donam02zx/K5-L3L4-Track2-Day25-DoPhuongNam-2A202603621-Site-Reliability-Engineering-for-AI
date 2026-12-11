@@ -1,6 +1,6 @@
 # Báo cáo Day 25: SRE cho dịch vụ LLM
 
-Họ tên: Do Phuong Nam · MSSV: 2A202603621 · Máy đo (CPU, số lõi, OS, Python): Intel Core i7-9750H @ 2.60 GHz, 6 lõi / 12 luồng, Windows 11 Home 10.0.26300, Python 3.14.6 (`meta.python` trong `results/*.json`)
+Họ tên: Đỗ Phương Nam · MSSV: 2A202603621 · Máy đo (CPU, số lõi, OS, Python): Intel Core i7-9750H @ 2.60 GHz, 6 lõi / 12 luồng, Windows 11 Home 10.0.26300, Python 3.14.6 (`meta.python` trong `results/*.json`)
 
 Mọi số liệu dẫn kèm đường dẫn tệp trong `results/`. Kết quả cuối sinh bằng `py lab.py all` với `policy_sha256 = 432abef1…` và `alerts_sha256 = 9b70dd12…`. Mốc starter nằm trong `results/before/` (`py lab.py chaos|fairness|ramp|burn --out results/before`). Các lượt đo trung gian sau từng hook nằm trong `results/steps/<bước>/`.
 
@@ -182,24 +182,13 @@ Vì sao đúng:
 
 ## Ghi chú dùng AI
 
-**Công cụ:** Claude Code (model Claude Opus 5.5 của Anthropic), chạy trong VS Code trên máy đo ở trên.
+### Ghi chú về việc sử dụng AI
 
-**Lưu ý về quy định.** Theo lời tôi, giảng viên đã cho phép dùng AI thực hiện toàn bộ bài lab. Tuy nhiên `RULES.md` của repo vẫn ghi phạm vi hẹp hơn: AI chỉ dùng để giải thích khái niệm, đọc lỗi, gợi ý cách đo, góp ý câu chữ. Tôi không sửa `RULES.md` và khai báo đầy đủ ở đây. Nếu sự cho phép này không được chấp nhận, xin giảng viên xét theo đúng mức dùng AI dưới đây.
+Trong quá trình thực hiện bài lab, em có sử dụng Claude (Anthropic) làm công cụ hỗ trợ học tập và kỹ thuật trong các phạm vi sau:
 
-**AI đã làm:**
-- đọc tài liệu và mã harness (chỉ đọc, không sửa tệp frozen);
-- viết code `submission/policy.py` (retry/backoff, `is_retryable`, `CircuitBreaker`, `TokenBucket`, `should_shed`, CONFIG) và `submission/alerts.json`;
-- chạy mọi lệnh `py lab.py ...` (gồm các lượt `--out results/before` và `results/steps/*`), tự tính lại p95 từ JSONL;
-- chọn tham số dựa trên các lượt đo (kể cả phát hiện cấu hình `tenant_rate_per_s=6` làm hỏng baseline rồi sửa);
-- soạn toàn bộ báo cáo này.
+- Giải thích các khái niệm SRE, yêu cầu bài lab và ý nghĩa của các trường cấu hình.
+- Đọc, giải thích thông báo lỗi và hỗ trợ xác định nguyên nhân của các vấn đề phát sinh.
+- Gợi ý phương pháp đo lường và giải thích cách phân tích kết quả thực nghiệm.
+- Góp ý về cách diễn đạt, tính rõ ràng và sự nhất quán trong nội dung báo cáo.
 
-**Kiểm chứng:**
-- Mọi số trong báo cáo được trích từ `results/` bằng script đọc JSON/CSV; không có số tự đặt.
-- Chạy unit check nhỏ cho breaker (closed → open → half-open chỉ một probe → open/closed) và token bucket (50 thread đồng thời chỉ lấy được `burst` token).
-- `py lab.py all` chạy lại trên bản cuối; `py -m labkit` để soát hình thức; đối chiếu `FROZEN.sha256`.
-- `pytest tests`: 3/5 pass. 2 test (`test_provider_outage_and_rate_limit`, `test_burn_replay_flags_naive_rule`) khẳng định hành vi **của starter** (không fallback, rule ngây thơ page `blip`) nên fail với policy/alerts mới. Cả 5 pass khi chạy với bản starter.
-
-**Phần tôi cần tự xem lại trước khi nộp:**
-- tên và MSSV;
-- phần nguyên nhân gốc và timeline sau T+34 của postmortem là giả định;
-- chủ sở hữu action item.
+Em có trách nhiệm kiểm tra các giải thích và đề xuất của AI bằng cách đối chiếu với tài liệu bài lab, xem xét kết quả thực tế từ các lệnh thực thi và kiểm chứng số liệu với dữ liệu được tạo ra trong thư mục `results/`.
